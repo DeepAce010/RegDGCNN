@@ -15,7 +15,8 @@ import time
 import numpy as np
 import torch
 
-from src.flow_data import case_names, inputs, load, mesh_residual, save_scores, score
+from src.flow_data import case_names, inputs, lift_scores, load, mesh_residual, save_scores, score
+from src.prepare import NU
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Geo-FNO"))
 
@@ -43,6 +44,16 @@ class Earlier(torch.nn.Module):
         x = torch.cat([case["xy"], inlet, case["sdf"]], dim=1).cpu().numpy()
         out = predict_nodes(self.model, x, self.stats, self.cfg["n_points"], self.cfg["k"])
         return torch.tensor(out / [speed, speed, speed ** 2], dtype=torch.float32, device=case["xy"].device)
+
+
+def neuralfoil_lift(case, trip):
+    """Lift from NeuralFoil, a network trained on XFOIL. The CFD is turbulent from the nose, like trip = 0.05."""
+    import neuralfoil
+    aoa = np.degrees(np.arctan2(*case["inlet"].tolist()[::-1]))
+    outline = case["outline"].cpu().numpy()[::20].astype(float)
+    result = neuralfoil.get_aero_from_coordinates(outline, alpha=aoa, Re=case["speed"].item() / NU,
+                                                  model_size="xlarge", xtr_upper=trip, xtr_lower=trip)
+    return float(np.ravel(result["CL"])[0])
 
 
 def build(path, device):
@@ -90,6 +101,11 @@ def main():
         plain = [{**c, "strength": c["strength"] * 0} for c in cases]
         reference = np.array([mesh_residual(c, c["y"]).tolist() for c in cases]).mean(0)
         results[f"{task} | CFD itself"] = [{"continuity": reference[0], "momentum": reference[1:].sum()}]
+        cfd = np.array([r[-1] for r in score(PotentialFlow(), cases)[1]])
+        for title, trip in (("NeuralFoil free transition", 1.0), ("NeuralFoil tripped at 5%", 0.05)):
+            lift = lift_scores(np.array([neuralfoil_lift(c, trip) for c in cases]), cfd)
+            results[f"{task} | {title}"] = [{"lift_error": lift["lift_error_percent"], "lift_r2": lift["lift_r2"],
+                                            "lift_rank": lift["lift_rank_correlation"]}]
         for name, model, cfg in [("potential_flow", PotentialFlow(), {"model": "potential flow", "task": task}),
                                  *(r for r in runs if r[2]["task"] == task)]:
             started = time.time()

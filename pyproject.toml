@@ -1,12 +1,14 @@
 [project]
 name = "regdgcnn"
 version = "0.1.0"
-description = "Add your description here"
+description = "Graph neural network and physics-informed models that predict 2D airfoil flow, trained on AirfRANS"
+license = "MIT"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
     "airfrans>=0.1.5.1",
     "matplotlib>=3.11.2",
+    "neuralfoil",
     "numpy>=2.6.0",
     "pandas>=3.1.2",
     "pytest>=9.2.0",
@@ -14,10 +16,3 @@ dependencies = [
     "streamlit>=1.69.0",
     "torch>=2.3",
 ]
-
-[project.scripts]
-regdgcnn = "regdgcnn:main"
-
-[build-system]
-requires = ["uv_build>=0.14.0,<0.15.0"]
-build-backend = "uv_build"

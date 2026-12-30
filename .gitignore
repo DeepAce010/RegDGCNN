@@ -9,9 +9,11 @@ predictions/
 # Data and weights
 data/*
 !data/README.md
-checkpoints/
 predictions/
 *.pt
+!checkpoints/stage1/best.pt
+!checkpoints/stage2/best_control.pt
+!checkpoints/stage2/best_physics.pt
 
 # Local files
 _archive/

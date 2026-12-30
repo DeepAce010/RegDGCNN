@@ -2,12 +2,19 @@
 
 A graph neural network that predicts velocity and pressure around a 2D airfoil from its shape and the inlet flow. The aim is to handle airfoils and flow conditions that were not in the training data, and to test whether adding the flow equations to the loss helps.
 
+![Predicted flow around a NACA 2412 airfoil](results/figures/example_prediction.png)
+
+*Predicted flow around a NACA 2412 at 60 m/s and 5 degrees. There is no CFD in this picture. The jagged surface pressure comes from grouping random mesh nodes.*
+
 ## Status
 
 | Stage | State |
 |---|---|
 | 1. Supervised training | Trained on the `full` task, one seed. Results below. |
 | 2. Physics loss | Trained with a control, one seed. Results below. |
+| 3. PINN and Geo-FNO comparison | In progress. No results yet. |
+
+Stage 3 starts both networks from a panel method solution, so they only learn the correction to it. Each one trains with and without the flow equations in the loss. The PINN is in `src/pinn.py` and the Fourier neural operator is in [Geo-FNO](Geo-FNO/README.md).
 
 ## Stage 1 results
 
@@ -68,6 +75,10 @@ Scores for every case are in `results/stage2/`.
 
 Spatial derivatives are carried forward through the network and recomputed in the backward pass. Stage 2 used 4.9 GB on a Kaggle T4 and about 21 minutes per epoch.
 
+## Trained models
+
+Three trained graph networks are in `checkpoints/`, about 3 MB each: `stage1/best.pt`, `stage2/best_control.pt` (no physics loss) and `stage2/best_physics.pt`.
+
 ## Run it
 
 On Kaggle, import `notebooks/kaggle_stage1.ipynb`, then `notebooks/kaggle_stage2.ipynb`. On your own machine:
@@ -92,7 +103,7 @@ It finds every model in `checkpoints/`. Test them on AirfRANS airfoils they neve
 To predict a new airfoil from the command line, give its shape, the airspeed and the angle of attack:
 
 ```bash
-python -m src.predict --airfoil my_airfoil.dat --speed 60 --aoa 5 --checkpoint checkpoints/stage2/best.pt --out predictions/my_airfoil
+python -m src.predict --airfoil my_airfoil.dat --speed 60 --aoa 5 --checkpoint checkpoints/stage2/best_control.pt --out predictions/my_airfoil
 ```
 
 `--airfoil` takes a Selig `.dat` file or four NACA digits. Speed is in m/s for a 1 m chord. The training range is 31 to 94 m/s and -5 to 15 degrees. There is no CFD mesh for a new shape, so nodes are placed as in the AirfRANS mesh generator.
@@ -107,6 +118,10 @@ Tasks are `full`, `scarce`, `reynolds` and `aoa`. See [data/README.md](data/READ
 4. Lift and drag errors.
 
 **Known limit:** the Euler residuals ignore viscosity and turbulence, so they do not constrain the boundary layer, and they are only approximate in the wake.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). AirfRANS has its own licence.
 
 ## Author
 
