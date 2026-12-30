@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+predictions/
+.pytest_cache/
+.venv/
+
+# Data and weights
+data/*
+!data/README.md
+checkpoints/
+predictions/
+*.pt
+
+# Local files
+_archive/
+*interview_guide.pdf
+desktop.ini
+.DS_Store
