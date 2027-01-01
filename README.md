@@ -12,7 +12,7 @@ A graph neural network that predicts velocity and pressure around a 2D airfoil f
 |---|---|
 | 1. Supervised training | Trained on the `full` task, one seed. Results below. |
 | 2. Physics loss | Trained with a control, one seed. Results below. |
-| 3. PINN and Geo-FNO comparison | In progress. No results yet. |
+| 3. PINN and Geo-FNO comparison | In progress. Validation results are in [Geo-FNO](Geo-FNO/README.md). |
 
 Stage 3 starts both networks from a panel method solution, so they only learn the correction to it. Each one trains with and without the flow equations in the loss. The PINN is in `src/pinn.py` and the Fourier neural operator is in [Geo-FNO](Geo-FNO/README.md).
 

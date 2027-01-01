@@ -13,4 +13,14 @@ PYTHONPATH=. python Geo-FNO/train.py --data data/flow_cases --out checkpoints/ge
 python -m src.pinn --data data/flow_cases --out checkpoints/pinn
 ```
 
-Not trained on the full dataset yet.
+## Validation results
+
+Trained on the full task (719 airfoils, 300 epochs). Errors on 80 held-out validation airfoils, in percent. The unseen test airfoils are not scored yet.
+
+| Run | Seeds | x velocity | y velocity | Pressure | Surface pressure | Pressure lift |
+|---|---|---|---|---|---|---|
+| No physics loss | 3 | 0.84 | 1.50 | 1.63 | 2.26 | 0.20 |
+| Physics loss | 3 | 0.90 | 1.51 | 1.63 | 2.23 | 0.23 |
+| No physics loss, no potential flow | 1 | 0.98 | 1.47 | 1.27 | 1.03 | 0.51 |
+
+Part of the pressure error comes from interpolating the 128 x 64 grid to the full mesh.
